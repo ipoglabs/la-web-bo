@@ -38,6 +38,8 @@ export const AUDIT_ACTIONS = [
   "report.review",
   "option.add",
   "option.dismiss",
+  "postcategories.update", // categories / subcategories la-web shows in a country
+  "countries.update", // countries la-web is open in
   // escalations (moderator / support → admins)
   "escalation.create",
   "escalation.resolve",
@@ -48,7 +50,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export type AuditTargetType = "admin" | "user" | "post" | "report" | "option_request" | "conversation" | "none";
+export type AuditTargetType = "admin" | "user" | "post" | "report" | "option_request" | "conversation" | "country" | "none";
 
 export interface IAdminAuditLog {
   actorId?: mongoose.Types.ObjectId;

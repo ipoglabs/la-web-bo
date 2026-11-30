@@ -24,7 +24,8 @@ export const PERMISSIONS = [
   "audit.view",
   "devtools.view", // private conversations, deleted-user data — PII
   "journeys.view", // how every site journey works, step by step
-  "postforms.view", // the post form reviews, per category
+  "postforms.view", // Countries & Categories page and the post form reviews
+  "postforms.manage", // change the countries and categories la-web shows
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -48,6 +49,7 @@ export const ROLE_PERMS: Record<AdminRole, readonly Permission[]> = {
     "audit.view",
     "journeys.view",
     "postforms.view",
+    "postforms.manage",
   ],
   moderator: [
     "dashboard.view",
