@@ -51,7 +51,7 @@ export default function CategoryTicks({
   canEdit: boolean
 }) {
   const formHref = (category: string, sub: string) =>
-    `/bo/post-forms?${new URLSearchParams({ country: country.code, category, sub })}`
+    `/bo/countries-categories?${new URLSearchParams({ country: country.code, category, sub })}`
   const router = useRouter()
   const [shown, setShown] = useState(() => new Set(initial.categories))
   const [off, setOff] = useState(() => new Set(initial.offSubcategories))

@@ -3,7 +3,7 @@
  *
  * Per country: whether la-web is open there, and which categories and
  * subcategories it shows (everywhere: landing page, search, listings, alerts,
- * posting). Set here (Post forms), read by la-web's lib/visibleCategories.ts.
+ * posting). Set here (Countries & Categories), read by la-web's lib/visibleCategories.ts.
  * One document per country (ISO code, upper case):
  *   hidden            true = la-web closed in this country (visitors get the
  *                     country picker; ads and accounts are kept)

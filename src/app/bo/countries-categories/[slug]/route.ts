@@ -1,4 +1,4 @@
-// /bo/post-forms/<slug> — one Post Form Review (src/content/post-forms/<slug>.md)
+// /bo/countries-categories/<slug> — one Post Form Review (src/content/post-forms/<slug>.md)
 // rendered as a plain, self-contained HTML page, with the form as it is live now
 // (la-web's postformschemas) on top. Permission "postforms.view".
 import { notFound, redirect } from "next/navigation";
@@ -10,7 +10,7 @@ import { reportError } from "@/lib/errorReport";
 
 export async function GET(req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;
-  const admin = await requireAdminPage("postforms.view", `/bo/post-forms/${encodeURIComponent(slug)}`);
+  const admin = await requireAdminPage("postforms.view", `/bo/countries-categories/${encodeURIComponent(slug)}`);
   // Same gates the BO layout applies: own password and two-factor first.
   if (admin.mustChangePassword || admin.needsTwoFactorSetup) redirect("/bo");
 

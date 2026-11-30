@@ -37,7 +37,7 @@ function orderedFor(config: CountryConfig, defaults: string[]): ConfigCategory[]
 }
 
 export default async function PostFormsPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const admin = await requireAdminPage("postforms.view", "/bo/post-forms")
+  const admin = await requireAdminPage("postforms.view", "/bo/countries-categories")
   const canEdit = hasPerm(admin.role, "postforms.manage")
   const sp = await searchParams
 
@@ -45,10 +45,10 @@ export default async function PostFormsPage({ searchParams }: { searchParams: Pr
   try {
     config = await getCountryConfig()
   } catch (e) {
-    await reportError(e, { where: "page:bo-post-forms-config", level: "warning" })
+    await reportError(e, { where: "page:bo-countries-categories-config", level: "warning" })
     return (
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">Post forms</h1>
+        <h1 className="text-2xl font-semibold">Countries &amp; Categories</h1>
         <p className="text-sm text-muted-foreground">
           Couldn&apos;t read the countries and categories from la-web just now. Reload to try again.
         </p>
@@ -79,7 +79,7 @@ export default async function PostFormsPage({ searchParams }: { searchParams: Pr
     const q = new URLSearchParams({ country: c })
     if (k) q.set("category", k)
     if (k && s) q.set("sub", s)
-    return `/bo/post-forms?${q}`
+    return `/bo/countries-categories?${q}`
   }
   const tab = (code: string, label: string, closed = false) => (
     <Link
@@ -114,7 +114,7 @@ export default async function PostFormsPage({ searchParams }: { searchParams: Pr
           </h2>
           {review && (
             // A route handler serves the review as plain HTML: full page load, not <Link>.
-            <a href={`/bo/post-forms/${review.slug}?country=${countryKey}`} className="text-sm text-blue-600 underline">
+            <a href={`/bo/countries-categories/${review.slug}?country=${countryKey}`} className="text-sm text-blue-600 underline">
               Open the full review
             </a>
           )}
@@ -199,7 +199,7 @@ export default async function PostFormsPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Post forms</h1>
+        <h1 className="text-2xl font-semibold">Countries &amp; Categories</h1>
         <p className="text-sm text-muted-foreground">
           What la-web shows: the countries it is open in, and in each country the categories and subcategories on the
           home page, search, listings, alerts and posting. Unticked ones are hidden there; existing ads are kept.

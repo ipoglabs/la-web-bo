@@ -16,8 +16,15 @@ const nextConfig: NextConfig = {
   // These pages read their files at request time; make sure they ship with the function.
   outputFileTracingIncludes: {
     "/bo/journeys": ["./src/content/journeys.html"],
-    "/bo/post-forms": ["./src/content/post-forms/*.md"],
-    "/bo/post-forms/[slug]": ["./src/content/post-forms/*.md"],
+    "/bo/countries-categories": ["./src/content/post-forms/*.md"],
+    "/bo/countries-categories/[slug]": ["./src/content/post-forms/*.md"],
+  },
+  // Old name of Countries & Categories; keeps bookmarks and shared links working.
+  async redirects() {
+    return [
+      { source: "/bo/post-forms", destination: "/bo/countries-categories", permanent: false },
+      { source: "/bo/post-forms/:slug", destination: "/bo/countries-categories/:slug", permanent: false },
+    ];
   },
   async headers() {
     return [

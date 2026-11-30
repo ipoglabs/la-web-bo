@@ -1,7 +1,7 @@
 // Post Form Reviews: one Markdown file per category / subcategory post form,
 // exported from the team's Claude docs into src/content/post-forms/ by
-// scripts/import-post-forms.mjs. Listed at /bo/post-forms, each shown as a
-// plain HTML page at /bo/post-forms/<slug>.
+// scripts/import-post-forms.mjs. Linked from /bo/countries-categories, each shown as a
+// plain HTML page at /bo/countries-categories/<slug>.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { marked, type Tokens } from "marked";
@@ -134,7 +134,7 @@ export function renderPostFormHtml(doc: PostFormDoc & { body: string }, live: st
 <body>
 <div class="page">
   <nav>
-    <a href="/bo/post-forms">← All post form reviews</a>
+    <a href="/bo/countries-categories">← Countries &amp; Categories</a>
     <span>Copy of the Claude doc${source}</span>
   </nav>
 ${

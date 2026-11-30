@@ -15,7 +15,7 @@ const CARDS: { href: string; title: string; desc: string; perm?: Permission; ico
   { href: "/bo/audit-log", title: "Audit log", desc: "Who did what, when, and why", perm: "audit.view", icon: ScrollText },
   { href: "/bo/dev-tools", title: "Dev Tools", desc: "Private user data. Every view is logged", perm: "devtools.view", icon: Wrench, tone: "border-sky-200" },
   { href: "/bo/journeys", title: "Journeys", desc: "Business requirements for every user journey, by sidebar section", perm: "journeys.view", icon: Route, plain: true },
-  { href: "/bo/post-forms", title: "Post form reviews", desc: "Every post form's fields, suggested changes and what was built", perm: "postforms.view", icon: ClipboardList },
+  { href: "/bo/countries-categories", title: "Countries & Categories", desc: "Which countries la-web is open in and the categories each one shows, with every post form", perm: "postforms.view", icon: ClipboardList },
   { href: "/bo/handbook", title: "Staff handbook", desc: "Rules and duties for your role", icon: BookOpen },
 ]
 
