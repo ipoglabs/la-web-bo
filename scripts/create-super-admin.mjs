@@ -1,8 +1,8 @@
 // Creates a Super Admin back-office account. Super Admins can't be created from
 // the UI on purpose. This deliberate, offline step needs database credentials.
 //
-// Uses MONGODB_DB from .env.local (the test database). For the LIVE database
-// see scripts/_db.mjs: prefix MONGODB_DB=lokalads-staging and confirm.
+// Uses the shared LIVE database from .env.local (lokalads-staging). Changes
+// ask you to confirm; see scripts/_db.mjs.
 //
 // Usage (from repo root, needs MONGODB_URI in .env.local):
 //   node --env-file=.env.local scripts/create-super-admin.mjs
