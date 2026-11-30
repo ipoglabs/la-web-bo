@@ -5,7 +5,8 @@
 import connectDB from "@/lib/db";
 import PostFormSchema, { type FormFieldDef } from "@/models/postFormSchema";
 
-const COUNTRIES = ["IN", "GB", "SG"] as const;
+/** Column order when no country list is given. */
+const DEFAULT_ORDER = ["IN", "GB", "SG"];
 const MAX_OPTIONS = 20;
 
 export type LiveForm = {
@@ -19,16 +20,24 @@ const RENAMED: Record<string, string> = {
   "Education › Online Courses": "Courses",
 };
 
-export async function loadLiveForm(category: string, sub: string): Promise<LiveForm> {
-  const subcategory = RENAMED[`${category} › ${sub}`] ?? sub;
+/** The live subcategory name for a review's subcategory. */
+export function liveSubName(category: string, sub: string): string {
+  return RENAMED[`${category} › ${sub}`] ?? sub;
+}
+
+/** `sub` is a review's name or a live name; `countries` (ISO codes) limits which
+ *  countries' forms are read, so a country that doesn't offer the category is left out. */
+export async function loadLiveForm(category: string, sub: string, countries?: string[]): Promise<LiveForm> {
+  const subcategory = liveSubName(category, sub);
   await connectDB();
-  const docs = await PostFormSchema.find({ category, subcategory })
+  const docs = await PostFormSchema.find({ category, subcategory, ...(countries ? { country: { $in: countries } } : {}) })
     .select("country sections updatedAt")
     .lean<{ country: string; sections?: { title?: string; fields?: FormFieldDef[] }[]; updatedAt?: Date }[]>();
 
   const byCountry = new Map<string, (FormFieldDef & { section?: string })[]>();
   let updatedAt: Date | null = null;
-  const order = (c: string) => (COUNTRIES.indexOf(c as never) + 1 || 99);
+  const rank = countries ?? DEFAULT_ORDER;
+  const order = (c: string) => rank.indexOf(c) + 1 || 99;
   for (const d of docs.sort((a, b) => order(a.country) - order(b.country))) {
     byCountry.set(
       d.country,
