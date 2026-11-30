@@ -1,14 +1,9 @@
 // Shared database connection for the admin scripts.
 //
-// Scripts use MONGODB_DB (from .env.local that's the test database,
-// lokalads-dev). To run one against the LIVE database you must ask for it
-// explicitly AND confirm it, e.g.:
-//
-//   MONGODB_DB=lokalads-staging node --env-file=.env.local scripts/reset-admin-password.mjs --list
-//
-// Variables already set in your shell win over --env-file, so the line above
-// targets live without editing .env.local. Writing to live also needs
-// --confirm-live lokalads-staging (or typing the name when prompted).
+// Scripts use MONGODB_DB from .env.local, which is the one shared database
+// (lokalads-staging, LIVE data, same as la-web). Reading needs nothing extra;
+// writing needs --confirm-live lokalads-staging (or typing the name when
+// prompted), as a last check before changing real data.
 
 import mongoose from "mongoose";
 import readline from "node:readline";
