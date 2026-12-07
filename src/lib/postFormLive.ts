@@ -84,6 +84,7 @@ function notes(f: FormFieldDef): string[] {
     const cond = sw.notIn != null ? `is not ${list(sw.notIn)}` : sw.in != null ? `is ${list(sw.in)}` : sw.equals != null ? `is ${list(sw.equals)}` : "is set";
     out.push(`Only when ${sw.field} ${cond}`);
   }
+  if (Array.isArray(f.examples) && f.examples.length) out.push(`Examples: ${f.examples.map(String).join(", ")}`);
   if (f.hint) out.push(`Hint: ${f.hint}`);
   return out;
 }
