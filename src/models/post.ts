@@ -45,8 +45,13 @@ export interface IPost {
 
   seller_info: {
     name: string;
+    /** Either phone or email may be empty (la-web needs at least one). */
     phone: string;
     email: string;
+    /** Seller chose to show the number to buyers (la-web: GET /api/ads/[id]/phone). */
+    showPhone?: boolean;
+    /** Up to 2 more people buyers can reach; shown only when their showPhone is on. */
+    extraContacts?: { name: string; phone: string; showPhone?: boolean }[];
   };
 
   /** ===== Property / Rental / Commercial ===== */
@@ -248,8 +253,22 @@ const PostSchema = new Schema<IPost>(
 
     seller_info: {
       name: { type: String, required: true },
-      phone: { type: String, required: true },
-      email: { type: String, required: true, lowercase: true, trim: true, index: true },
+      // Either may be empty (a seller with only one verified channel); la-web's
+      // addPost / updatePost require at least one. Mirrors la-web's models/post.ts.
+      phone: { type: String, default: "" },
+      email: { type: String, default: "", lowercase: true, trim: true, index: true },
+      showPhone: { type: Boolean, default: false },
+      extraContacts: {
+        type: [
+          {
+            _id: false,
+            name: { type: String, trim: true },
+            phone: { type: String, trim: true },
+            showPhone: { type: Boolean, default: false },
+          },
+        ],
+        default: undefined,
+      },
     },
 
     propertyType: String,

@@ -10,8 +10,19 @@ import connectDB from "@/lib/db"
 import PostCategorySetting from "@/models/postCategorySetting"
 
 export type ConfigCategory = { id: string; label: string; subcategories: { id: string; label: string }[] }
-export type ConfigCountry = { code: string; name: string; defaultCategories: string[] }
-export type CountryConfig = { countries: ConfigCountry[]; categories: ConfigCategory[] }
+export type ConfigCountry = {
+  code: string
+  name: string
+  defaultCategories: string[]
+  /** Drafts one account may keep here until the back office sets maxDrafts (la-web lib/drafts.ts). */
+  defaultMaxDrafts?: number
+}
+export type CountryConfig = {
+  countries: ConfigCountry[]
+  categories: ConfigCategory[]
+  /** Highest maxDrafts la-web accepts. */
+  maxDraftsCeiling?: number
+}
 
 const TTL_MS = 5 * 60 * 1000
 let cached: { at: number; config: CountryConfig } | null = null
@@ -59,6 +70,8 @@ export type CountryCategoryState = {
   categories: string[]
   /** subKey()s switched off. */
   offSubcategories: string[]
+  /** Draft limit saved for this country; undefined = la-web's default applies. */
+  maxDrafts?: number
   /** False until someone saves this country; then la-web's config defaults apply. */
   saved: boolean
   updatedBy?: string
@@ -73,6 +86,7 @@ export async function getCountryCategoryState(country: ConfigCountry): Promise<C
     hidden: doc.hidden === true,
     categories: doc.categories ?? [],
     offSubcategories: doc.offSubcategories ?? [],
+    maxDrafts: typeof doc.maxDrafts === "number" ? doc.maxDrafts : undefined,
     saved: true,
     updatedBy: doc.updatedBy,
     updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : undefined,

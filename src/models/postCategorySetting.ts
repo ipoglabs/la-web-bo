@@ -9,6 +9,9 @@
  *                     country picker; ads and accounts are kept)
  *   categories        category ids shown (la-web config/categories)
  *   offSubcategories  "<categoryId>/<subcategoryId>" switched off in a shown category
+ *   maxDrafts         unfinished-ad drafts one account may keep in this country
+ *                     (la-web Review page → "Save as draft"); 0 turns drafts off.
+ *                     Unset = la-web's default (lib/drafts.ts: SG 1, IN 2, GB 3).
  * No document = the country's enabledCategories in la-web's config, all
  * subcategories open, country open. Existing ads are kept either way.
  */
@@ -20,6 +23,8 @@ export interface IPostCategorySetting {
   hidden: boolean;
   categories: string[];
   offSubcategories: string[];
+  /** Post drafts one account may keep here (0 = off). Unset = la-web default. */
+  maxDrafts?: number;
   updatedBy?: string;
   updatedAt?: Date;
 }
@@ -30,6 +35,7 @@ const PostCategorySettingSchema = new Schema<IPostCategorySetting>(
     hidden: { type: Boolean, default: false },
     categories: { type: [String], default: [] },
     offSubcategories: { type: [String], default: [] },
+    maxDrafts: { type: Number, min: 0 },
     updatedBy: String,
   },
   { timestamps: true, collection: "postcategorysettings" },

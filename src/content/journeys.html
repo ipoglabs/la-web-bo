@@ -219,10 +219,8 @@
         <tr><td class="n">2b</td><td><span class="tag">Apple</span></td><td>Apple consent → <code>/register/apple-email</code></td><td>Approves, then types a real email and the 6-digit code sent to it</td><td>Looks up <code>appleEmailId</code>. Apple often hides the email, so an extra email-code step is required</td></tr>
         <tr><td class="n">2c</td><td><span class="tag">Email</span></td><td><code>/register/verify</code></td><td>Enters email, then the 6-digit code</td><td><code>magic-link</code> → <code>verify-magic</code> → <code>resolve-identity</code>. Match → signed in</td></tr>
         <tr><td class="n">2d</td><td><span class="tag">Phone</span></td><td><code>/register/verify</code></td><td>Enters phone, then the 6-digit code</td><td>Code sent by Twilio (mocked for +91). <code>resolve-identity</code> on <code>primaryNumber</code></td></tr>
-        <tr><td class="n">3</td><td>All</td><td><code>/register/details</code></td><td>Full name, date of birth, gender</td><td>—</td></tr>
-        <tr><td class="n">4</td><td>All</td><td><code>/register/role</code></td><td>Picks roles or skips</td><td>—</td></tr>
-        <tr><td class="n">5</td><td>All</td><td>—</td><td>Submits</td><td><code>POST /api/auth/complete-profile</code>: re-checks proof, duplicate check, <code>User.create</code>, session cookie, <code>REGISTERED</code> activity</td></tr>
-        <tr><td class="n">6</td><td>All</td><td>Home</td><td>Lands signed in</td><td>—</td></tr>
+        <tr><td class="n">3</td><td>All</td><td><code>/register/details</code></td><td>Full name, date of birth (18+), gender, then "Create Account"</td><td><code>POST /api/auth/complete-profile</code>: rate limit, re-checks name, date of birth and gender, re-checks proof, duplicate check, <code>User.create</code> (as Individual), session cookie, <code>REGISTERED</code> activity</td></tr>
+        <tr><td class="n">4</td><td>All</td><td>Home</td><td>Lands signed in (or back on the page they came from)</td><td>—</td></tr>
       </tbody>
     </table></div>
     <h2>Business rules</h2>
@@ -232,11 +230,13 @@
         <tr><td class="n">BR-J01.1</td><td>If the email or phone already has an account, the user is signed in and registration stops there.</td></tr>
         <tr><td class="n">BR-J01.2</td><td>Apple sign-ups must also verify a real email with a 6-digit code.</td></tr>
         <tr><td class="n">BR-J01.3</td><td>The server re-checks the proof and duplicates when the profile is submitted, not only at the start.</td></tr>
-        <tr><td class="n">BR-J01.4</td><td>Name, date of birth and gender are required; roles are optional.</td></tr>
+        <tr><td class="n">BR-J01.4</td><td>Name, date of birth and gender are required. The server re-checks them: name 2–60 letters, at least 18 years old, gender one of the three options.</td></tr>
+        <tr><td class="n">BR-J01.5</td><td>Roles aren't asked at sign-up. Every new account is <code>Individual</code> with no extra roles; the user adds roles later in Profile. The old <code>/register/role</code> URL redirects to <code>/register</code>.</td></tr>
+        <tr><td class="n">BR-J01.6</td><td>Account creation is limited to 10 sign-ups per IP address per hour.</td></tr>
       </tbody>
     </table></div>
     <h2>Outcome</h2>
-    <p>A new <code>User</code>, a session cookie and a <code>REGISTERED</code> activity row (<a href="#audit">J13</a>).</p>
+    <p>A new <code>User</code> (public role Individual), a session cookie and a <code>REGISTERED</code> activity row (<a href="#audit">J13</a>).</p>
   </article>
 
   <!-- ===== J02 Login ===== -->
@@ -302,8 +302,9 @@
         <tr><td class="n">2</td><td><code>/post/select-category</code></td><td>Picks category and sub-category</td><td>Only categories enabled for the active country are shown</td></tr>
         <tr><td class="n">3</td><td><code>/post/details</code></td><td>Title, description, price and the category's own fields</td><td>Form shape comes from the post-form schema for that sub-category</td></tr>
         <tr><td class="n">4</td><td><code>/post/pick-location</code></td><td>Picks the location</td><td>Stores address + coordinates</td></tr>
-        <tr><td class="n">5</td><td><code>/post/upload-photo</code></td><td>Uploads photos</td><td>Images resized into variants</td></tr>
-        <tr><td class="n">6</td><td><code>/post/preview</code></td><td>Checks the ad and submits</td><td>—</td></tr>
+        <tr><td class="n">5</td><td><code>/post/upload-photo</code></td><td>Uploads photos (optional)</td><td>Images resized into variants</td></tr>
+        <tr><td class="n">6</td><td><code>/post/preview</code> (Review)</td><td>Checks the ad, sets Contact details (the seller plus up to 2 more people, each with their own "show number" switch), then submits</td><td>An extra number is verified with an SMS code; the seller's own verified number needs none</td></tr>
+        <tr><td class="n">6b</td><td><code>/post/preview</code></td><td>Or clicks "Save as draft"</td><td>Saved to <code>/drafts</code> with its photos; deleted 30 days after the last save by the <code>draft-cleanup</code> job. Resume from <code>/drafts</code>; publishing removes the draft</td></tr>
         <tr><td class="n">7</td><td>Server (<code>addPost.ts</code>)</td><td>—</td><td>Validates against the schema (and Singapore short-let rules), creates an <code>adsId</code>, saves with <code>status: pending</code>, logs <code>POST_CREATED</code></td></tr>
         <tr><td class="n">8</td><td>Server</td><td>—</td><td>Dropdown values the seller typed that aren't options yet → <b>Option requests</b> queue in the BO</td></tr>
         <tr><td class="n">9</td><td>Email</td><td>Receives "Your listing is under review"</td><td>The "Your listing is live" email comes only after approval (<a href="#moderate">J04</a>)</td></tr>
@@ -318,6 +319,10 @@
         <tr><td class="n">BR-J03.2</td><td>Only categories enabled for the active country can be picked.</td></tr>
         <tr><td class="n">BR-J03.3</td><td>The ad must pass the sub-category's post-form schema; Singapore short-lets have extra rules.</td></tr>
         <tr><td class="n">BR-J03.4</td><td>Typed dropdown values that aren't options yet go to the Option requests queue.</td></tr>
+        <tr><td class="n">BR-J03.5</td><td>One verified email <em>or</em> phone is enough to post. The ad needs at least one contact (email or phone); an unverified email is dropped.</td></tr>
+        <tr><td class="n">BR-J03.6</td><td>The ad's phone must be the seller's own verified number, the number the ad already had, or one just verified by SMS code. Numbers are hidden from buyers unless the seller switches "show number" on; with no number, buyers use Chat.</td></tr>
+        <tr><td class="n">BR-J03.7</td><td>Photos are optional.</td></tr>
+        <tr><td class="n">BR-J03.8</td><td>Drafts are per account and per country, up to a limit set in <b>Countries &amp; Categories → Drafts per account</b> (0 turns drafts off; blank uses the default SG 1, IN 2, GB 3).</td></tr>
       </tbody>
     </table></div>
     <h2>Outcome</h2>
@@ -473,7 +478,9 @@
       <tbody>
         <tr><td>Open the ad</td><td>Anyone</td><td>Photos, price, details, map, seller card, similar ads</td></tr>
         <tr><td>Save to favourites</td><td>Signed-in user</td><td>Added to <code>/favourites</code></td></tr>
-        <tr><td>Contact seller</td><td>Signed-in user (not the seller)</td><td>Opens chat (<a href="#chat">J08</a>)</td></tr>
+        <tr><td>Chat with seller</td><td>Signed-in user (not the seller)</td><td>Opens chat (<a href="#chat">J08</a>)</td></tr>
+        <tr><td>Call</td><td>Signed-in user with a verified email or phone</td><td>Shows the numbers the seller chose to show, each with a Call button. Hidden when the seller shows none</td></tr>
+        <tr><td>Email seller</td><td>Signed-in user with a verified email or phone (not the seller)</td><td>The message is saved in a chat about the ad and the seller gets an email with a link to reply in chat (<a href="#chat">J08</a>). Neither person's email address or phone is shared</td></tr>
         <tr><td>Report this ad</td><td>Signed-in user</td><td>Opens the report form (<a href="#report">J09</a>)</td></tr>
         <tr><td>Follow seller / review</td><td>Signed-in user</td><td>Follow from the seller card; reviews shown on the seller's public profile</td></tr>
       </tbody>
@@ -485,6 +492,8 @@
         <tr><td class="n">BR-J07.1</td><td>Only live ads can be opened by the public.</td></tr>
         <tr><td class="n">BR-J07.2</td><td>Saving, contacting, reporting and following need a signed-in user.</td></tr>
         <tr><td class="n">BR-J07.3</td><td>A seller can't contact themselves about their own ad.</td></tr>
+        <tr><td class="n">BR-J07.4</td><td>Phone numbers are never in the public page. They are fetched on tap, only for signed-in users with a verified email or phone, and limited to 30 reveals per hour per account.</td></tr>
+        <tr><td class="n">BR-J07.5</td><td>Email seller needs 5–1000 characters, and is limited to 3 messages per ad and 10 per hour per account. It is refused if the seller deleted their account or blocked the thread.</td></tr>
       </tbody>
     </table></div>
     <h2>Outcome</h2>
@@ -505,12 +514,12 @@
     <h2>Business objective</h2>
     <p>Buyers and sellers talk privately on the site about one ad, and either can stop it.</p>
     <h2>Preconditions</h2>
-    <ul><li>Buyer signed in and isn't the seller (<a href="#detail">J07</a>).</li></ul>
+    <ul><li>Buyer signed in, with a verified email or phone, and isn't the seller (<a href="#detail">J07</a>).</li></ul>
     <h2>Process flow</h2>
     <div class="wrap"><table>
       <thead><tr><th>Step</th><th>Where</th><th>What happens</th></tr></thead>
       <tbody>
-        <tr><td class="n">1</td><td>Ad page → "Contact seller"</td><td>Buyer starts the chat</td></tr>
+        <tr><td class="n">1</td><td>Ad page → chat box, or "Email seller"</td><td>Buyer starts the chat. "Email seller" saves the message as the first chat message and emails the seller a link to it</td></tr>
         <tr><td class="n">2</td><td><code>/chat</code></td><td>Inbox with unread counts</td></tr>
         <tr><td class="n">3</td><td><code>/chat/[id]</code></td><td>Send messages (logs <code>MESSAGE_SENT</code>), make offers, mark as read</td></tr>
         <tr><td class="n">4</td><td>Chat menu</td><td>Block the other person: no more messages in that thread</td></tr>
@@ -525,6 +534,7 @@
         <tr><td class="n">BR-J08.2</td><td>Blocking stops all further messages in that thread.</td></tr>
         <tr><td class="n">BR-J08.3</td><td>When one side deletes their account, history stays as "Deleted User" and new messages are refused.</td></tr>
         <tr><td class="n">BR-J08.4</td><td>Staff can read private chats only through Dev Tools (Super Admin), every view is logged, and only with a ticket or legal request.</td></tr>
+        <tr><td class="n">BR-J08.5</td><td>One verified email <em>or</em> phone is enough to start or send chat messages (before: both were needed).</td></tr>
       </tbody>
     </table></div>
     <h2>Outcome</h2>
