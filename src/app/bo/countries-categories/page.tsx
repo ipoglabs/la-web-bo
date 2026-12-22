@@ -13,6 +13,7 @@ import {
 import { reportError } from "@/lib/errorReport"
 import CategoryTicks from "./CategoryTicks"
 import CountryTicks from "./CountryTicks"
+import DraftLimits from "./DraftLimits"
 
 type Params = { country?: string | string[]; category?: string | string[]; sub?: string | string[] }
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null
@@ -210,6 +211,17 @@ export default async function PostFormsPage({ searchParams }: { searchParams: Pr
       <CountryTicks
         countries={config.countries.map((c) => ({ code: c.code, name: c.name }))}
         initialOpen={config.countries.filter((c) => !states.get(c.code)!.hidden).map((c) => c.code)}
+        canEdit={canEdit}
+      />
+
+      <DraftLimits
+        rows={config.countries.map((c) => ({
+          code: c.code,
+          name: c.name,
+          saved: states.get(c.code)!.maxDrafts,
+          fallback: c.defaultMaxDrafts,
+        }))}
+        ceiling={config.maxDraftsCeiling ?? 20}
         canEdit={canEdit}
       />
 

@@ -67,6 +67,48 @@ export async function savePostCategories(
   }
 }
 
+/** Sets how many unfinished-ad drafts one account may keep in a country
+ *  (0 turns drafts off; null goes back to la-web's default). Super Admins and
+ *  Admins only. la-web reads it fresh, so it applies at once. */
+export async function saveDraftLimit(countryCode: string, limit: number | null): Promise<ActionResult> {
+  const guard = await requireAdmin("postforms.manage");
+  if (!guard.ok) return guard;
+
+  try {
+    const config = await getCountryConfig();
+    const country = config.countries.find((c) => c.code === countryCode);
+    if (!country) return { ok: false, error: "Unknown country." };
+    const ceiling = config.maxDraftsCeiling ?? 20;
+    if (limit !== null && (!Number.isInteger(limit) || limit < 0 || limit > ceiling)) {
+      return { ok: false, error: `Enter a whole number from 0 to ${ceiling}.` };
+    }
+
+    const before = await getCountryCategoryState(country);
+    await connectDB();
+    await PostCategorySetting.updateOne(
+      { country: country.code },
+      {
+        $set: { updatedBy: guard.admin.email, ...(limit !== null ? { maxDrafts: limit } : {}) },
+        ...(limit === null ? { $unset: { maxDrafts: 1 } } : {}),
+        $setOnInsert: { hidden: false, categories: country.defaultCategories, offSubcategories: [] },
+      },
+      { upsert: true },
+    );
+
+    const label = (n?: number) => (n === undefined ? `default (${country.defaultMaxDrafts ?? "?"})` : n === 0 ? "off" : String(n));
+    await logAdminAction(guard.admin, {
+      action: "drafts.limit",
+      targetType: "country",
+      targetLabel: `${country.name}: drafts ${label(before.maxDrafts)} → ${label(limit ?? undefined)}`,
+      meta: { country: country.code, from: before.maxDrafts ?? null, to: limit },
+    });
+    return { ok: true };
+  } catch (err) {
+    await reportError(err, { where: "action:saveDraftLimit", extra: { countryCode } });
+    return { ok: false, error: "Couldn't save. Try again." };
+  }
+}
+
 /** Opens or closes la-web in each country. Super Admins and Admins only; at
  *  least one country must stay open. */
 export async function saveCountriesShown(shown: string[]): Promise<ActionResult> {

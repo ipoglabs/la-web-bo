@@ -40,6 +40,7 @@ export const AUDIT_ACTIONS = [
   "option.dismiss",
   "postcategories.update", // categories / subcategories la-web shows in a country
   "countries.update", // countries la-web is open in
+  "drafts.limit", // post drafts one account may keep in a country
   // escalations (moderator / support → admins)
   "escalation.create",
   "escalation.resolve",
